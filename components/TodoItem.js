@@ -1,5 +1,7 @@
+// components/TodoItem.js
 'use client'
 
+import { isOverdue } from '@/lib/todos'
 import { useState } from 'react'
 
 export default function TodoItem({ todo, onToggle, onDelete, onEdit }) {
@@ -16,32 +18,29 @@ export default function TodoItem({ todo, onToggle, onDelete, onEdit }) {
     setEditing(false)
   }
 
+  // components/TodoApp.js（変更部分）
+function handleAdd(text, options) {
+  setTodos(addTodo(todos, text, options))
+}
+
+
   function handleKeyDown(e) {
     if (e.key === 'Enter') finishEdit()
     if (e.key === 'Escape') setEditing(false)
   }
 
-  if (editing) {
-    return (
-      <li>
-        <input
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          onBlur={finishEdit}
-          onKeyDown={handleKeyDown}
-          aria-label={`${todo.text}を編集`}
-          autoFocus
-        />
-      </li>
-    )
-  }
-
   return (
     <li>
-      <label>
+      <label
+        style={{
+          textDecoration: todo.done ? 'line-through' : 'none',
+          color: isOverdue(todo) ? 'red' : 'inherit',
+        }}
+      >
         <input type="checkbox" checked={todo.done} onChange={() => onToggle(todo.id)} />
-        <span onDoubleClick={startEdit} style={{ textDecoration: todo.done ? 'line-through' : 'none' }}>{todo.text}</span>
+        {todo.text}
       </label>
+      {todo.dueDate && <span>（期限：{todo.dueDate}）</span>}
       <button onClick={() => onDelete(todo.id)} aria-label={`${todo.text}を削除`}>
         削除
       </button>
